@@ -1,147 +1,361 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Taskly - Task Manager</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-      font-family: Arial, sans-serif;
-      background: #10131d;
-      color: #fff;
-    }
-    .app {
-      width: 100%;
-      max-width: 480px;
-      padding: 28px;
-      border-radius: 20px;
-      background: #1b2030;
-    }
-    h1 { margin-bottom: 5px; }
-    .subtitle, .stats { color: #aab1c5; }
-    .subtitle { margin-bottom: 25px; }
-    .input-row { display: flex; gap: 8px; }
-    input {
-      min-width: 0;
-      flex: 1;
-      padding: 13px;
-      border: 1px solid #444c60;
-      border-radius: 9px;
-      background: #252c3e;
-      color: white;
-    }
-    button {
-      padding: 12px 15px;
-      border: 0;
-      border-radius: 9px;
-      background: #7772f5;
-      color: white;
-      cursor: pointer;
-    }
-    ul { padding: 0; list-style: none; }
-    li {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 10px;
-      padding: 13px;
-      border-radius: 9px;
-      background: #252c3e;
-    }
-    li span { flex: 1; overflow-wrap: anywhere; }
-    li.done span { color: #9299aa; text-decoration: line-through; }
-    li input[type="checkbox"] { flex: none; }
-    .delete { background: #d34e61; }
-    .stats { margin-top: 20px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111827">
+<title>Taskly 2.0</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#0b1020;--panel:#151d31;--panel2:#1d2940;
+  --text:#f5f7ff;--muted:#9aa8c2;--line:#2b3852;
+  --accent:#8b7cff;--danger:#f07183;
+}
+body.light {
+  color-scheme:light;
+  --bg:#f3f5fb;--panel:#fff;--panel2:#f0f2fa;
+  --text:#192238;--muted:#66718a;--line:#e1e5ef;
+  --accent:#6558e8;--danger:#d84e68;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.shell{max-width:1100px;margin:auto;padding:30px 18px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+h1{font-size:27px;margin:0}
+h2{font-size:32px;margin:10px 0}
+h3{margin:0}
+.muted{color:var(--muted)}
+.panel,.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+.stat strong{display:block;font-size:27px;margin-top:8px}
+.layout{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+input,select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:12px;min-width:0;width:100%}
+button{border:0;border-radius:9px;padding:11px;background:var(--accent);color:white}
+.add-form{display:grid;grid-template-columns:1fr 130px 130px;gap:9px;margin:18px 0}
+.add-form input:first-child{grid-column:1/-1}
+.add-form button{grid-column:1/-1}
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.filter{background:var(--panel2);color:var(--muted);font-size:12px}
+.filter.active{background:var(--accent);color:white}
+.task-list{display:grid;gap:9px}
+.task{display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:10px;background:var(--panel2);padding:12px;border-radius:11px}
+.task input{width:17px;accent-color:var(--accent)}
+.task-title{font-weight:bold;overflow-wrap:anywhere}
+.task.done .task-title{text-decoration:line-through;color:var(--muted)}
+.meta{font-size:11px;color:var(--muted);margin-top:5px}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:3px 7px;margin-right:4px}
+.high{color:#ff8997}.medium{color:#e8bd68}.low{color:#6bd6b0}
+.delete{background:#d34e61;padding:7px 10px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:15px}
+.day,.weekday{padding:9px 0;font-size:12px}
+.day{background:transparent;color:var(--text);position:relative}
+.day.today{outline:1px solid var(--accent)}
+.day.selected{background:var(--accent);color:white}
+.day.has-tasks:after{content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:var(--accent);bottom:2px;left:calc(50% - 2px)}
+.day.selected.has-tasks:after{background:white}
+.weekday{color:var(--muted)}
+.side{display:grid;gap:16px}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.nav button{padding:6px 12px}
+.upcoming-item{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-top:12px}
+.empty{padding:25px;text-align:center;color:var(--muted)}
+@media(max-width:750px){
+ .layout{grid-template-columns:1fr}
+ .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:450px){
+ .shell{padding:20px 12px}
+ .task{grid-template-columns:18px 1fr}
+ .delete{grid-column:2;justify-self:end}
+}
+</style>
 </head>
 <body>
-  <main class="app">
-    <h1>Taskly ✨</h1>
-    <p class="subtitle">Organize your day, one task at a time.</p>
-    <div class="input-row">
-      <input id="taskInput" placeholder="What needs to be done?" aria-label="New task">
-      <button id="addButton">Add</button>
-    </div>
-    <ul id="taskList"></ul>
-    <p class="stats" id="stats">0 tasks remaining</p>
-  </main>
+<div class="shell">
+<header>
+ <div>
+  <h1>✨ Taskly</h1>
+  <div class="muted">Your day, in focus.</div>
+ </div>
+ <button id="theme">☀️ / 🌙</button>
+</header>
 
-  <script>
-    let tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
+<h2>Make room for what matters.</h2>
+<p class="muted" id="todayLabel"></p>
 
-    function save() {
-      localStorage.setItem("tasks", JSON.stringify(tasks));
-      render();
-    }
+<section class="stats">
+ <div class="stat"><span class="muted">Total tasks</span><strong id="total">0</strong></div>
+ <div class="stat"><span class="muted">Completed</span><strong id="completed">0</strong></div>
+ <div class="stat"><span class="muted">Remaining</span><strong id="remaining">0</strong></div>
+ <div class="stat"><span class="muted">Completion</span><strong id="rate">0%</strong></div>
+</section>
 
-    function addTask() {
-      const input = document.getElementById("taskInput");
-      const title = input.value.trim();
-      if (!title) return;
+<div class="layout">
+<main class="panel">
+ <h3>My tasks</h3>
+ <form class="add-form" id="form">
+  <input id="taskInput" placeholder="What needs to be done?" maxlength="100" required>
+  <select id="category">
+   <option>Personal</option><option>Work</option><option>Study</option><option>Health</option><option>Other</option>
+  </select>
+  <select id="priority">
+   <option value="medium">Medium priority</option>
+   <option value="high">High priority</option>
+   <option value="low">Low priority</option>
+  </select>
+  <input id="due" type="date">
+  <button type="submit">＋ Add task</button>
+ </form>
 
-      tasks.push({ id: Date.now(), title, done: false });
-      input.value = "";
-      save();
-      input.focus();
-    }
+ <div class="filters">
+  <button class="filter active" data-filter="all">All</button>
+  <button class="filter" data-filter="active">Active</button>
+  <button class="filter" data-filter="done">Completed</button>
+  <button class="filter" data-filter="today">Due today</button>
+ </div>
+ <div class="task-list" id="list"></div>
+</main>
 
-    function toggleTask(id) {
-      tasks = tasks.map(task =>
-        task.id === id ? { ...task, done: !task.done } : task
-      );
-      save();
-    }
+<aside class="side">
+ <section class="panel">
+  <div class="nav">
+   <button id="prev">‹</button>
+   <strong id="month"></strong>
+   <button id="next">›</button>
+  </div>
+  <h3 style="margin-top:18px">Calendar</h3>
+  <div class="calendar-grid" id="calendar"></div>
+  <p class="muted" id="selectedLabel" style="font-size:12px"></p>
+ </section>
 
-    function deleteTask(id) {
-      tasks = tasks.filter(task => task.id !== id);
-      save();
-    }
+ <section class="panel">
+  <h3>Upcoming tasks</h3>
+  <div id="upcoming"></div>
+ </section>
+</aside>
+</div>
+<p class="muted" style="text-align:center;font-size:11px;margin-top:25px">Taskly saves your tasks in this browser.</p>
+</div>
 
-    function render() {
-      const list = document.getElementById("taskList");
-      list.innerHTML = "";
+<script>
+const KEY="taskly-v2-tasks";
+let tasks=JSON.parse(localStorage.getItem(KEY)||"[]");
+let filter="all";
+const today=new Date();
+let month=new Date(today.getFullYear(),today.getMonth(),1);
+let selected=key(today);
 
-      tasks.forEach(task => {
-        const item = document.createElement("li");
-        if (task.done) item.classList.add("done");
+const $=id=>document.getElementById(id);
 
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.checked = task.done;
-        checkbox.setAttribute("aria-label", `Mark ${task.title} as completed`);
-        checkbox.addEventListener("change", () => toggleTask(task.id));
+function key(d){
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
 
-        const title = document.createElement("span");
-        title.textContent = task.title;
+function pretty(value){
+ if(!value)return "No due date";
+ return new Date(value+"T12:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+}
 
-        const remove = document.createElement("button");
-        remove.textContent = "Delete";
-        remove.className = "delete";
-        remove.setAttribute("aria-label", `Delete ${task.title}`);
-        remove.addEventListener("click", () => deleteTask(task.id));
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(tasks));
+ render();
+}
 
-        item.append(checkbox, title, remove);
-        list.appendChild(item);
-      });
+$("form").addEventListener("submit",e=>{
+ e.preventDefault();
+ const title=$("taskInput").value.trim();
+ if(!title)return;
+ tasks.unshift({
+  id:Date.now().toString()+Math.random(),
+  title,
+  category:$("category").value,
+  priority:$("priority").value,
+  dueDate:$("due").value,
+  done:false
+ });
+ $("form").reset();
+ $("priority").value="medium";
+ $("due").value=key(new Date());
+ save();
+});
 
-      const remaining = tasks.filter(task => !task.done).length;
-      document.getElementById("stats").textContent =
-        `${remaining} tasks remaining`;
-    }
+function toggle(id){
+ tasks=tasks.map(t=>t.id===id?{...t,done:!t.done}:t);
+ save();
+}
 
-    document.getElementById("addButton").addEventListener("click", addTask);
-    document.getElementById("taskInput").addEventListener("keydown", event => {
-      if (event.key === "Enter") addTask();
-    });
+function removeTask(id){
+ tasks=tasks.filter(t=>t.id!==id);
+ save();
+}
 
-    render();
-  </script>
+document.querySelectorAll(".filter").forEach(b=>{
+ b.addEventListener("click",()=>{
+  filter=b.dataset.filter;
+  document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));
+  renderTasks();
+ });
+});
+
+function renderStats(){
+ const done=tasks.filter(t=>t.done).length;
+ $("total").textContent=tasks.length;
+ $("completed").textContent=done;
+ $("remaining").textContent=tasks.length-done;
+ $("rate").textContent=tasks.length?Math.round(done/tasks.length*100)+"%":"0%";
+}
+
+function renderTasks(){
+ const list=$("list");
+ list.innerHTML="";
+ const visible=tasks.filter(t=>{
+  if(filter==="active")return !t.done;
+  if(filter==="done")return t.done;
+  if(filter==="today")return t.dueDate===key(new Date());
+  return true;
+ });
+
+ if(!visible.length){
+  list.innerHTML='<div class="empty">No tasks here yet. Add your first task!</div>';
+  return;
+ }
+
+ visible.forEach(t=>{
+  const row=document.createElement("div");
+  row.className="task"+(t.done?" done":"");
+
+  const check=document.createElement("input");
+  check.type="checkbox";
+  check.checked=t.done;
+  check.addEventListener("change",()=>toggle(t.id));
+
+  const content=document.createElement("div");
+  const title=document.createElement("div");
+  title.className="task-title";
+  title.textContent=t.title;
+
+  const meta=document.createElement("div");
+  meta.className="meta";
+
+  const cat=document.createElement("span");
+  cat.className="pill";
+  cat.textContent=t.category;
+
+  const priority=document.createElement("span");
+  priority.className="pill "+t.priority;
+  priority.textContent=t.priority+" priority";
+
+  const date=document.createElement("span");
+  date.textContent=" · "+pretty(t.dueDate);
+
+  meta.append(cat,priority,date);
+  content.append(title,meta);
+
+  const del=document.createElement("button");
+  del.className="delete";
+  del.textContent="Delete";
+  del.addEventListener("click",()=>removeTask(t.id));
+
+  row.append(check,content,del);
+  list.append(row);
+ });
+}
+
+function renderCalendar(){
+ const cal=$("calendar");
+ cal.innerHTML="";
+ $("month").textContent=month.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+
+ ["S","M","T","W","T","F","S"].forEach(x=>{
+  const el=document.createElement("div");
+  el.className="weekday";
+  el.textContent=x;
+  cal.append(el);
+ });
+
+ const first=month.getDay();
+ const count=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
+
+ for(let i=0;i<first;i++)cal.append(document.createElement("div"));
+
+ for(let d=1;d<=count;d++){
+  const date=new Date(month.getFullYear(),month.getMonth(),d);
+  const k=key(date);
+  const btn=document.createElement("button");
+  btn.className="day";
+  btn.textContent=d;
+  if(k===key(today))btn.classList.add("today");
+  if(k===selected)btn.classList.add("selected");
+  if(tasks.some(t=>t.dueDate===k))btn.classList.add("has-tasks");
+  btn.addEventListener("click",()=>{
+   selected=k;
+   renderCalendar();
+  });
+  cal.append(btn);
+ }
+
+ $("selectedLabel").textContent="Selected: "+pretty(selected)+" · "+tasks.filter(t=>t.dueDate===selected).length+" task(s)";
+}
+
+function renderUpcoming(){
+ const box=$("upcoming");
+ box.innerHTML="";
+ const upcoming=tasks.filter(t=>!t.done&&t.dueDate)
+  .sort((a,b)=>a.dueDate.localeCompare(b.dueDate)).slice(0,5);
+
+ if(!upcoming.length){
+  box.innerHTML='<p class="muted" style="font-size:12px">No upcoming deadlines.</p>';
+  return;
+ }
+
+ upcoming.forEach(t=>{
+  const row=document.createElement("div");
+  row.className="upcoming-item";
+  const name=document.createElement("span");
+  name.textContent=t.title;
+  const date=document.createElement("span");
+  date.className="muted";
+  date.textContent=pretty(t.dueDate);
+  row.append(name,date);
+  box.append(row);
+ });
+}
+
+function render(){
+ renderStats();
+ renderTasks();
+ renderCalendar();
+ renderUpcoming();
+}
+
+$("prev").addEventListener("click",()=>{
+ month.setMonth(month.getMonth()-1);
+ renderCalendar();
+});
+$("next").addEventListener("click",()=>{
+ month.setMonth(month.getMonth()+1);
+ renderCalendar();
+});
+
+$("theme").addEventListener("click",()=>{
+ document.body.classList.toggle("light");
+ localStorage.setItem("taskly-theme",document.body.classList.contains("light")?"light":"dark");
+});
+
+if(localStorage.getItem("taskly-theme")==="light"){
+ document.body.classList.add("light");
+}
+
+$("todayLabel").textContent=today.toLocaleDateString(undefined,{
+ weekday:"long",day:"numeric",month:"long",year:"numeric"
+});
+$("due").value=key(today);
+
+render();
+</script>
 </body>
 </html>
