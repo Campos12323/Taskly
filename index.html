@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Taskly - Task Manager</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #10131d;
+      color: #fff;
+    }
+    .app {
+      width: 100%;
+      max-width: 480px;
+      padding: 28px;
+      border-radius: 20px;
+      background: #1b2030;
+    }
+    h1 { margin-bottom: 5px; }
+    .subtitle, .stats { color: #aab1c5; }
+    .subtitle { margin-bottom: 25px; }
+    .input-row { display: flex; gap: 8px; }
+    input {
+      min-width: 0;
+      flex: 1;
+      padding: 13px;
+      border: 1px solid #444c60;
+      border-radius: 9px;
+      background: #252c3e;
+      color: white;
+    }
+    button {
+      padding: 12px 15px;
+      border: 0;
+      border-radius: 9px;
+      background: #7772f5;
+      color: white;
+      cursor: pointer;
+    }
+    ul { padding: 0; list-style: none; }
+    li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 13px;
+      border-radius: 9px;
+      background: #252c3e;
+    }
+    li span { flex: 1; overflow-wrap: anywhere; }
+    li.done span { color: #9299aa; text-decoration: line-through; }
+    li input[type="checkbox"] { flex: none; }
+    .delete { background: #d34e61; }
+    .stats { margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <h1>Taskly ✨</h1>
+    <p class="subtitle">Organize your day, one task at a time.</p>
+    <div class="input-row">
+      <input id="taskInput" placeholder="What needs to be done?" aria-label="New task">
+      <button id="addButton">Add</button>
+    </div>
+    <ul id="taskList"></ul>
+    <p class="stats" id="stats">0 tasks remaining</p>
+  </main>
+
+  <script>
+    let tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
+
+    function save() {
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+      render();
+    }
+
+    function addTask() {
+      const input = document.getElementById("taskInput");
+      const title = input.value.trim();
+      if (!title) return;
+
+      tasks.push({ id: Date.now(), title, done: false });
+      input.value = "";
+      save();
+      input.focus();
+    }
+
+    function toggleTask(id) {
+      tasks = tasks.map(task =>
+        task.id === id ? { ...task, done: !task.done } : task
+      );
+      save();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(task => task.id !== id);
+      save();
+    }
+
+    function render() {
+      const list = document.getElementById("taskList");
+      list.innerHTML = "";
+
+      tasks.forEach(task => {
+        const item = document.createElement("li");
+        if (task.done) item.classList.add("done");
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.done;
+        checkbox.setAttribute("aria-label", `Mark ${task.title} as completed`);
+        checkbox.addEventListener("change", () => toggleTask(task.id));
+
+        const title = document.createElement("span");
+        title.textContent = task.title;
+
+        const remove = document.createElement("button");
+        remove.textContent = "Delete";
+        remove.className = "delete";
+        remove.setAttribute("aria-label", `Delete ${task.title}`);
+        remove.addEventListener("click", () => deleteTask(task.id));
+
+        item.append(checkbox, title, remove);
+        list.appendChild(item);
+      });
+
+      const remaining = tasks.filter(task => !task.done).length;
+      document.getElementById("stats").textContent =
+        `${remaining} tasks remaining`;
+    }
+
+    document.getElementById("addButton").addEventListener("click", addTask);
+    document.getElementById("taskInput").addEventListener("keydown", event => {
+      if (event.key === "Enter") addTask();
+    });
+
+    render();
+  </script>
+</body>
+</html>
